@@ -110,6 +110,61 @@ hook-driven review-and-revise loops that feed findings back through the model
 via `additionalContext` (PostToolUse) or block-with-reason (Stop). All are loops
 through the model, not text substitution.
 
+## Marketplace & distribution
+
+A **marketplace** is what `/plugin marketplace add <owner/repo>` reads to
+discover installable plugins. It is a separate manifest from `plugin.json`.
+
+Manifest path: `.claude-plugin/marketplace.json` (repo root, beside
+`plugin.json`). Minimum valid shape for a single plugin that lives at the repo
+root:
+
+```json
+{
+  "name": "subtext",
+  "owner": { "name": "Adam S" },
+  "description": "One line — clears a validator warning.",
+  "plugins": [
+    { "name": "subtext", "source": "./", "description": "..." }
+  ]
+}
+```
+
+- **`source: "./"`** means "the plugin is this same repo, at its root." Paths
+  resolve relative to the marketplace root (the repo root), not `.claude-plugin/`.
+- **Relative-path sources only work when the marketplace is added via git**
+  (`owner/repo`, a GitLab path, or a git URL). If someone adds it by pointing
+  Claude Code at a raw `marketplace.json` URL, `"./"` silently fails to resolve.
+  This is the top distribution gotcha — distribute via the git repo, not a raw
+  file URL.
+- **Marketplace source and plugin source are independent.** A catalog repo can
+  list plugins that live in other repos, each pinned to its own branch/commit.
+  We don't need that here (one repo, one plugin), but it's why the two manifests
+  are separate.
+- **Reserved marketplace names** (`claude-code-marketplace`, `anthropic-plugins`,
+  and similar) are blocked. `subtext` is fine.
+
+**Install flow for users:**
+
+```
+/plugin marketplace add adam-s/subtext
+/plugin install subtext@subtext        # <plugin-name>@<marketplace-name>
+/reload-plugins
+```
+
+`subtext@subtext` reads as plugin `subtext` from marketplace `subtext` — both are
+named the same here, which is allowed and common for a single-plugin repo.
+
+**Versioning.** The version in `plugin.json` is authoritative; if
+`marketplace.json` also carries one, `plugin.json` wins. Keep the version in one
+place (`plugin.json`), and to release: bump it by semver (patch/minor for fixes
+and additive changes, major for renamed skills/commands or changed behavior),
+note the change, and tag the git commit to match so users can pin a version.
+Forgetting to bump means installed users won't see an update.
+
+**Validate before pushing:** `claude plugin validate .` from the repo root checks
+both manifests and reports errors and warnings. Run it after any manifest edit.
+
 ## When to update this file
 
 A format doesn't behave as documented here; Anthropic ships or deprecates an

@@ -1,0 +1,12 @@
+{
+  "name": "subtext",
+  "description": "Single-plugin marketplace for subtext — phrase-level misreading review for Claude Code.",
+  "owner": { "name": "Adam S" },
+  "plugins": [
+    {
+      "name": "subtext",
+      "source": "./",
+      "description": "Reads a piece of writing phrase by phrase for connotation, ambiguity, double meaning, and unintended implicature, so what the text says matches what the author means for the audience it's aimed at."
+    }
+  ]
+}
