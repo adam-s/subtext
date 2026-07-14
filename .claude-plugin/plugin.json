@@ -1,0 +1,7 @@
+{
+  "name": "subtext",
+  "version": "0.1.0",
+  "description": "Reads a piece of writing phrase by phrase for connotation, ambiguity, double meaning, and unintended implicature, so what the text says matches what the author means for the audience it's aimed at.",
+  "author": { "name": "Adam S" },
+  "license": "MIT"
+}
